@@ -94,6 +94,12 @@ function sanitizeAntigravityThinkingBlocks(messages: AgentMessage[]): AgentMessa
           ...(block as unknown as Record<string, unknown>),
           thinkingSignature: candidate,
         } as AssistantContentBlock;
+        // Remove non-canonical signature fields to prevent API rejection
+        // on session replay (Anthropic API requires only `signature`)
+        const rec2 = nextBlock as unknown as Record<string, unknown>;
+        delete rec2.signature;
+        delete rec2.thought_signature;
+        delete rec2.thoughtSignature;
         nextContent.push(nextBlock);
         contentChanged = true;
       } else {
